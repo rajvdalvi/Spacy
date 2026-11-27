@@ -1,0 +1,32 @@
+# Build results
+bin/
+obj/
+publish/
+outputs/
+out/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+
+# Visual Studio / Rider / VS Code
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.DotSettings.user
+
+# NuGet & packages
+*.nupkg
+*.snupkg
+packages/
+
+# Logs & temporary files
+*.log
+*.tmp
+Thumbs.db
+Desktop.ini
+.DS_Store

@@ -1,0 +1,42 @@
+<UserControl x:Class="Spacy.Controls.SpacyLogoMark"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             SnapsToDevicePixels="True">
+    <Viewbox Stretch="Uniform">
+        <Grid Width="64" Height="64">
+            <!-- Precision rounded squircle base -->
+            <Border CornerRadius="16">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#181B22" Offset="0" />
+                        <GradientStop Color="#0D0F14" Offset="1" />
+                    </LinearGradientBrush>
+                </Border.Background>
+                <Border.BorderBrush>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#38FFFFFF" Offset="0" />
+                        <GradientStop Color="#10FFFFFF" Offset="1" />
+                    </LinearGradientBrush>
+                </Border.BorderBrush>
+                <Border.BorderThickness>1.2</Border.BorderThickness>
+            </Border>
+
+            <!-- Minimal outer capacity ring -->
+            <Ellipse Width="34" Height="34" Stroke="#24FFFFFF" StrokeThickness="4.5" />
+
+            <!-- Crisp clean sweeping storage arc -->
+            <Path Data="M 32,15 A 17,17 0 1 1 16.5,39"
+                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeThickness="4.5">
+                <Path.Stroke>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#38BDF8" Offset="0" />
+                        <GradientStop Color="#2563EB" Offset="1" />
+                    </LinearGradientBrush>
+                </Path.Stroke>
+            </Path>
+
+            <!-- Center precision dot -->
+            <Ellipse Width="7.5" Height="7.5" Fill="#F8FAFC" />
+        </Grid>
+    </Viewbox>
+</UserControl>
