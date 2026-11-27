@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spacy — Minimal Storage Cleaner &amp; Space Explorer for Windows</title>
+  <meta name="description" content="Spacy is a clean, read-first Windows storage cleaner, interactive treemap space analyzer, and SHA-256 duplicate finder built by Raj Dalvi in .NET 10 WPF." />
+  <meta name="author" content="Raj Dalvi" />
+  <link rel="icon" type="image/png" href="assets/spacy_logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0d0f14;
+      --surface: #15181f;
+      --surface-alt: #1b1f28;
+      --border: #262b36;
+      --border-strong: #383f4f;
+      --text: #f3f4f6;
+      --subtext: #9ca3af;
+      --muted: #6b7280;
+      --accent: #38bdf8;
+      --on-accent: #080c12;
+      --accent-soft: rgba(56, 189, 248, 0.12);
+      --success: #34d399;
+      --warn: #fbbf24;
+      --shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    html.light {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --surface-alt: #f0f4f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --subtext: #475569;
+      --muted: #64748b;
+      --accent: #2563eb;
+      --on-accent: #ffffff;
+      --accent-soft: rgba(37, 99, 235, 0.10);
+      --success: #059669;
+      --warn: #d97706;
+      --shadow: 0 24px 50px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+    /* Navbar matching Spacy top bar */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: color-mix(in srgb, var(--bg) 86%, transparent);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+    }
+    .brand img { width: 28px; height: 28px; border-radius: 7px; }
+    .nav-pill {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 4px;
+      border-radius: 10px;
+    }
+    .nav-pill a {
+      padding: 6px 14px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--subtext);
+      transition: background-color 0.2s, color 0.2s;
+    }
+    .nav-pill a:hover, .nav-pill a.active {
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 36px;
+      padding: 0 12px;
+      gap: 6px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 0.2s, background-color 0.2s;
+    }
+    .icon-btn:hover { border-color: var(--border-strong); background: var(--surface-alt); }
+
+    /* Hero */
+    .hero {
+      padding: 84px 0 56px;
+      text-align: center;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 22px;
+    }
+    .hero h1 {
+      font-size: clamp(2.3rem, 5vw, 3.6rem);
+      font-weight: 700;
+      letter-spacing: -0.035em;
+      line-height: 1.12;
+      margin-bottom: 18px;
+    }
+    .hero p.lead {
+      max-width: 650px;
+      margin: 0 auto 32px;
+      color: var(--subtext);
+      font-size: 17px;
+    }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 24px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: var(--on-accent);
+      font-weight: 600;
+      font-size: 14.5px;
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+    .btn-primary:hover { opacity: 0.92; transform: translateY(-1px); }
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 22px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 14.5px;
+      transition: border-color 0.2s, background-color 0.2s;
+    }
+    .btn-secondary:hover { border-color: var(--border-strong); background: var(--surface-alt); }
+    .hero-note { font-size: 13px; color: var(--muted); }
+
+    .hero-frame {
+      margin: 44px auto 0;
+      max-width: 960px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      padding: 10px;
+      box-shadow: var(--shadow);
+    }
+    .hero-frame img {
+      width: 100%;
+      display: block;
+      border-radius: 8px;
+    }
+
+    /* Sections */
+    section { padding: 72px 0; border-top: 1px solid var(--border); }
+    .section-head { text-align: center; max-width: 640px; margin: 0 auto 44px; }
+    .section-head h2 {
+      font-size: clamp(1.65rem, 3vw, 2.25rem);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      margin-bottom: 10px;
+    }
+    .section-head p { color: var(--subtext); font-size: 15.5px; }
+
+    /* Grids */
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 22px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      transition: border-color 0.2s;
+    }
+    .card:hover { border-color: var(--border-strong); }
+    .card h3 { font-size: 16.5px; font-weight: 600; margin-bottom: 8px; }
+    .card p { color: var(--subtext); font-size: 14px; }
+
+    .shot-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .shot-card img { width: 100%; display: block; border-bottom: 1px solid var(--border); }
+    .shot-meta { padding: 16px 20px; }
+    .shot-meta h3 { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+    .shot-meta p { font-size: 13.5px; color: var(--subtext); }
+
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+    }
+    .tag {
+      font-size: 12.5px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--subtext);
+    }
+
+    .checksum-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      max-width: 780px;
+      margin: 0 auto;
+    }
+    .checksum-box code {
+      display: block;
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px;
+      word-break: break-all;
+      color: var(--accent);
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 36px 0;
+      color: var(--muted);
+      font-size: 13.5px;
+    }
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    @media (max-width: 720px) {
+      .nav-pill { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a href="#" class="brand">
+        <img src="assets/spacy_logo.png" alt="Spacy" />
+        <span>Spacy</span>
+      </a>
+      <nav class="nav-pill" aria-label="Sections">
+        <a href="#features" class="active">Features</a>
+        <a href="#screenshots">Screenshots</a>
+        <a href="#download">Download</a>
+      </nav>
+      <div class="nav-actions">
+        <button id="themeToggle" class="icon-btn" type="button" aria-label="Toggle Dark and Light theme">
+          <span id="themeLabel">Light mode</span>
+        </button>
+        <a href="https://github.com/rajvdalvi/Spacy" class="icon-btn" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="container hero">
+      <div class="badge">v1.0.1 • Windows 10 / 11 (x64) • .NET 10 WPF</div>
+      <h1>Give your PC room to breathe.</h1>
+      <p class="lead">
+        Spacy is a minimal Windows storage cleaner, interactive treemap space analyzer, and SHA-256 duplicate finder designed around clarity, speed, and zero surprises.
+      </p>
+      <div class="cta-row">
+        <a href="https://github.com/rajvdalvi/Spacy/releases/download/v1.0.1/Spacy-Setup.exe" class="btn-primary">
+          Download Spacy-Setup.exe (73.33 MB)
+        </a>
+        <a href="https://github.com/rajvdalvi/Spacy" class="btn-secondary" target="_blank" rel="noopener">
+          View Source on GitHub
+        </a>
+      </div>
+      <div class="hero-note">Read-only scan first — nothing is deleted until you choose.</div>
+
+      <div class="hero-frame">
+        <img id="heroPreview" src="screenshots/home-dark.png" alt="Spacy Home Screen" />
+      </div>
+    </div>
+
+    <section id="features">
+      <div class="container">
+        <div class="section-head">
+          <h2>Focused storage tooling without clutter.</h2>
+          <p>Every screen keeps only what helps you understand disk usage and reclaim gigabytes safely.</p>
+        </div>
+
+        <div class="grid-3">
+          <div class="card">
+            <h3>14 Cleanup Scanners</h3>
+            <p>Inspect temp folders, browser caches, developer tool caches, GPU shaders, crash dumps, Windows Update remnants, dormant Steam games, and more.</p>
+            <div class="tag-list">
+              <span class="tag">Recycle Bin</span>
+              <span class="tag">Browser Caches</span>
+              <span class="tag">Dev Caches</span>
+              <span class="tag">Shader Caches</span>
+              <span class="tag">Windows.old</span>
+              <span class="tag">hiberfil.sys</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Interactive Space Map</h3>
+            <p>Switch drives cleanly, spot heavy folders immediately via proportional treemap layout, inspect largest files, copy paths, or send items to the Recycle Bin.</p>
+            <div class="tag-list">
+              <span class="tag">Treemap</span>
+              <span class="tag">Folder Breakdown</span>
+              <span class="tag">Largest Files</span>
+              <span class="tag">Export Report</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>SHA-256 Duplicates &amp; Modes</h3>
+            <p>Find exact byte-identical duplicate files with SHA-256 verification and switch instantly between Obsidian Dark and Alabaster Light themes.</p>
+            <div class="tag-list">
+              <span class="tag">SHA-256</span>
+              <span class="tag">Dark &amp; Light Mode</span>
+              <span class="tag">Windows 11 DWM</span>
+              <span class="tag">MIT Licensed</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="screenshots">
+      <div class="container">
+        <div class="section-head">
+          <h2>Dark &amp; Light Mode Previews</h2>
+          <p>Direct 96 DPI captures from Spacy running on Windows.</p>
+        </div>
+
+        <div class="grid-2">
+          <div class="shot-card">
+            <img src="screenshots/home-dark.png" alt="Spacy Home Dark" />
+            <div class="shot-meta">
+              <h3>Home — Obsidian Dark</h3>
+              <p>Drive usage overview paired with clean single-action entry into storage scanning.</p>
+            </div>
+          </div>
+          <div class="shot-card">
+            <img src="screenshots/home-light.png" alt="Spacy Home Light" />
+            <div class="shot-meta">
+              <h3>Home — Alabaster Light</h3>
+              <p>Full light-mode palette matched with native Windows 11 DWM titlebar framing.</p>
+            </div>
+          </div>
+          <div class="shot-card">
+            <img src="screenshots/scan-results.png" alt="Spacy Live Scan" />
+            <div class="shot-meta">
+              <h3>Storage Cleanup Scan</h3>
+              <p>Per-category live status across system temp, browser, developer, and system targets.</p>
+            </div>
+          </div>
+          <div class="shot-card">
+            <img src="screenshots/space-explorer.png" alt="Spacy Space Map" />
+            <div class="shot-meta">
+              <h3>Interactive Space Map</h3>
+              <p>Proportional directory treemap, folder usage bars, and largest-file quick actions.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="download">
+      <div class="container">
+        <div class="section-head">
+          <h2>Download &amp; Verify</h2>
+          <p>Self-contained Windows x64 installer — no separate .NET runtime required.</p>
+        </div>
+
+        <div class="checksum-box">
+          <h3>Spacy v1.0.1 — Windows Setup (`Spacy-Setup.exe`)</h3>
+          <p style="color: var(--subtext); font-size: 14px; margin-top: 6px;">
+            73.33 MB • Per-user install via Inno Setup 6 • Built by Raj Dalvi
+          </p>
+          <code>SHA-256: ABB2B9E49B8D3F18C849DBB1FACBD52FD8D9EEF31A2E0ABD348887775E7DFF5A</code>
+          <div class="cta-row" style="justify-content: flex-start; margin-top: 20px; margin-bottom: 0;">
+            <a href="https://github.com/rajvdalvi/Spacy/releases/download/v1.0.1/Spacy-Setup.exe" class="btn-primary">
+              Download Spacy-Setup.exe
+            </a>
+            <a href="https://github.com/rajvdalvi/Spacy/releases" class="btn-secondary" target="_blank" rel="noopener">
+              All Releases
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span>Spacy v1.0.1 — © 2026 Raj Dalvi (MIT License)</span>
+      <span><a href="https://github.com/rajvdalvi/Spacy" target="_blank" rel="noopener">github.com/rajvdalvi/Spacy</a></span>
+    </div>
+  </footer>
+
+  <script>
+    const root = document.documentElement;
+    const toggle = document.getElementById('themeToggle');
+    const label = document.getElementById('themeLabel');
+    const heroPreview = document.getElementById('heroPreview');
+
+    toggle.addEventListener('click', () => {
+      const isLight = root.classList.toggle('light');
+      root.classList.toggle('dark', !isLight);
+      label.textContent = isLight ? 'Dark mode' : 'Light mode';
+      heroPreview.src = isLight ? 'screenshots/home-light.png' : 'screenshots/home-dark.png';
+    });
+  </script>
+</body>
+</html>
