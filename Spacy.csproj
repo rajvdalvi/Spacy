@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationIcon>Assets\spacy.ico</ApplicationIcon>
+    <AssemblyName>Spacy</AssemblyName>
+    <RootNamespace>Spacy</RootNamespace>
+    <Version>2.0.0</Version>
+    <Product>Spacy</Product>
+    <Authors>Raj Dalvi</Authors>
+    <Company>Raj Dalvi</Company>
+    <Copyright>Copyright © 2026 Raj Dalvi. All rights reserved.</Copyright>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <DebugType>none</DebugType>
+    <DefaultItemExcludes>$(DefaultItemExcludes);src\**;src-tauri\**;legacy_archive\**;dist\**;installer\**;docs\**;screenshots\**;publish\**;snapshots\**;node_modules\**</DefaultItemExcludes>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="src\**;src-tauri\**;legacy_archive\**;node_modules\**" />
+    <None Remove="src\**;src-tauri\**;legacy_archive\**;node_modules\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.3124.44" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Assets\Fonts\*.ttf" />
+    <EmbeddedResource Include="Assets\spacy_logo.png" />
+    <EmbeddedResource Include="Assets\spacy.ico" />
+    <EmbeddedResource Include="wwwroot\**\*.*" />
+  </ItemGroup>
+</Project>

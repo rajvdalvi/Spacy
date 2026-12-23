@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Spacy — Spatial Storage Studio</title>
+  <link rel="stylesheet" href="https://spacy.app/styles.css">
+  <link rel="stylesheet" href="https://spacy.app/spacy-ios-glass.css">
+</head>
+<body>
+  <!-- Calm Atmospheric Backdrop for Liquid Glass Materiality -->
+  <div class="ambient-field" aria-hidden="true">
+    <div class="ambient-wash wash-primary"></div>
+    <div class="ambient-wash wash-secondary"></div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Floating Glass Navigation Rail -->
+    <aside class="glass-sidebar" id="sidebar">
+      <div class="sidebar-brand" data-drag>
+        <img class="brand-logo" src="https://spacy.app/spacy_logo.png" alt="Spacy" width="32" height="32">
+        <div class="brand-copy">
+          <span class="brand-name">Spacy</span>
+          <span class="brand-tag">Spatial Storage</span>
+        </div>
+      </div>
+
+      <nav class="nav-group" aria-label="Primary Navigation">
+        <div class="nav-indicator" id="navIndicator" aria-hidden="true"></div>
+
+        <button class="nav-item active" data-view="overview" type="button">
+          <i data-lucide="layout-grid" class="nav-ico"></i>
+          <span>Overview</span>
+        </button>
+
+        <button class="nav-item" data-view="explorer" type="button">
+          <i data-lucide="layers" class="nav-ico"></i>
+          <span>Space Map</span>
+          <span class="nav-badge hidden" id="badgeTreemap"></span>
+        </button>
+
+        <button class="nav-item" data-view="categories" type="button">
+          <i data-lucide="pie-chart" class="nav-ico"></i>
+          <span>Categories</span>
+        </button>
+
+        <button class="nav-item" data-view="duplicates" type="button">
+          <i data-lucide="copy" class="nav-ico"></i>
+          <span>Duplicates</span>
+          <span class="nav-badge hidden" id="badgeDups"></span>
+        </button>
+
+        <button class="nav-item" data-view="junk" type="button">
+          <i data-lucide="sparkles" class="nav-ico"></i>
+          <span>Junk &amp; Caches</span>
+        </button>
+
+        <button class="nav-item" data-view="settings" type="button">
+          <i data-lucide="sliders-horizontal" class="nav-ico"></i>
+          <span>Settings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-section">
+        <div class="sidebar-label">Quick Spaces</div>
+        <div class="places-list" id="placesList"></div>
+      </div>
+
+      <div class="sidebar-footer">
+        <button class="glass-btn secondary full" id="btnPickFolder" type="button">
+          <i data-lucide="folder-search" class="btn-ico"></i>
+          <span>Scan Folder</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Spatial Workspace -->
+    <div class="main-column">
+      <!-- Floating Top Chrome Bar -->
+      <header class="top-bar" data-drag>
+        <div class="top-bar-left" data-drag>
+          <div class="status-capsule glass-chrome" id="statusCapsule">
+            <span class="status-dot" id="statusDot"></span>
+            <span class="status-text" id="statusText">Ready</span>
+            <span class="status-meta mono" id="statusMeta"></span>
+          </div>
+        </div>
+
+        <div class="top-bar-right">
+          <div class="theme-segmented glass-chrome" id="quickThemeSwitch" role="group" aria-label="Appearance">
+            <button class="seg-btn active" data-theme-btn="light" type="button">Light</button>
+            <button class="seg-btn" data-theme-btn="dark" type="button">Dark</button>
+          </div>
+
+          <button class="glass-btn primary compact hidden" id="btnCancelScan" type="button">
+            <i data-lucide="square" class="btn-ico"></i>
+            <span>Stop</span>
+          </button>
+
+          <div class="window-controls" aria-label="Window Controls">
+            <button class="win-dot min" id="btnWinMin" title="Minimize" type="button" aria-label="Minimize"></button>
+            <button class="win-dot max" id="btnWinMax" title="Maximize" type="button" aria-label="Maximize"></button>
+            <button class="win-dot close" id="btnWinClose" title="Close" type="button" aria-label="Close"></button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Live Indexing Banner -->
+      <div class="scan-banner glass-chrome hidden" id="scanBanner">
+        <div class="scan-spinner"></div>
+        <div class="scan-info">
+          <div class="scan-title" id="scanProgressStats">Indexing...</div>
+          <div class="scan-path mono" id="scanProgressPath"></div>
+        </div>
+        <div class="scan-bar-track"><div class="scan-bar-fill"></div></div>
+      </div>
+
+      <!-- Spatial View Stage -->
+      <main class="view-stage" id="viewStage">
+        <!-- 1. OVERVIEW -->
+        <section class="view active" id="view-overview">
+          <div class="view-header">
+            <div>
+              <h1 class="page-title">Storage Overview</h1>
+              <p class="page-sub">Inspect physical volumes, active folder snapshots, and reclaimable space.</p>
+            </div>
+            <div class="header-actions">
+              <button class="glass-btn secondary" id="btnQuickJunk" type="button">
+                <i data-lucide="sparkles" class="btn-ico"></i>
+                <span>Check System Junk</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="overview-workspace">
+            <div class="volumes-column">
+              <div class="section-heading">Volumes</div>
+              <div class="drives-stack" id="drivesGrid"></div>
+            </div>
+
+            <div class="snapshot-column">
+              <div class="surface-card snapshot-panel" id="lastScanCard">
+                <div class="card-head">
+                  <div class="card-head-copy">
+                    <div class="card-eyebrow">Active Snapshot</div>
+                    <h2 class="card-title" id="summaryRootTitle">Select a drive or folder</h2>
+                  </div>
+                  <button class="glass-btn primary compact hidden" id="btnOpenTreemap" type="button">
+                    <span>Open Space Map</span>
+                    <i data-lucide="arrow-up-right" class="btn-ico"></i>
+                  </button>
+                </div>
+
+                <div class="metrics-strip" id="summaryMetrics">
+                  <div class="metric-cell">
+                    <span class="metric-label">Size</span>
+                    <span class="metric-value mono" id="metricBytes">—</span>
+                  </div>
+                  <div class="metric-cell">
+                    <span class="metric-label">Files</span>
+                    <span class="metric-value mono" id="metricFiles">—</span>
+                  </div>
+                  <div class="metric-cell">
+                    <span class="metric-label">Folders</span>
+                    <span class="metric-value mono" id="metricFolders">—</span>
+                  </div>
+                  <div class="metric-cell">
+                    <span class="metric-label">Duration</span>
+                    <span class="metric-value mono" id="metricTime">—</span>
+                  </div>
+                </div>
+
+                <div class="category-bar" id="overviewCatBar"></div>
+                <div class="category-legend" id="overviewCatLegend"></div>
+
+                <div class="snapshot-divider"></div>
+
+                <div class="sub-heading">Heaviest Files</div>
+                <div class="compact-list" id="overviewLargestList">
+                  <div class="empty-inline">Choose a volume or Quick Space to reveal your largest files.</div>
+                </div>
+
+                <div class="snapshot-divider"></div>
+
+                <div class="sub-heading" id="insightsHeading">System &amp; Steam Insights</div>
+                <div class="compact-list" id="overviewInsightsList">
+                  <div class="empty-inline">Detecting hibernation file &amp; installed Steam libraries...</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. SPATIAL TREEMAP EXPLORER -->
+        <section class="view" id="view-explorer">
+          <div class="explorer-toolbar">
+            <div class="breadcrumbs glass-chrome" id="treemapBreadcrumbs"></div>
+            <div class="header-actions">
+              <button class="glass-btn secondary compact" id="btnTreemapUp" type="button" title="Go Up (Backspace)">
+                <i data-lucide="corner-left-up" class="btn-ico"></i>
+                <span>Up</span>
+              </button>
+              <button class="glass-btn secondary compact" id="btnToggleInspector" type="button">
+                <i data-lucide="panel-right" class="btn-ico"></i>
+                <span>Inspector</span>
+              </button>
+              <button class="glass-btn secondary compact" id="btnRescanCurrent" type="button">
+                <i data-lucide="refresh-cw" class="btn-ico"></i>
+                <span>Rescan</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="explorer-split" id="explorerSplit">
+            <div class="treemap-stage surface-card" id="treemapStage">
+              <div class="treemap-canvas" id="treemapCanvas"></div>
+              <div class="empty-state" id="treemapEmpty">
+                <i data-lucide="layers" class="empty-ico"></i>
+                <h3>No Space Map Active</h3>
+                <p>Select any drive or folder from Overview to inspect proportional spatial blocks.</p>
+                <button class="glass-btn primary" data-goto="overview" type="button">Choose a Volume</button>
+              </div>
+            </div>
+
+            <div class="inspector-list surface-card" id="explorerListCard">
+              <div class="inspector-head">
+                <span class="inspector-title">Sorted Contents</span>
+                <span class="inspector-count mono" id="explorerCount">0 items</span>
+              </div>
+              <div class="item-rows" id="explorerRows"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. CATEGORIES -->
+        <section class="view" id="view-categories">
+          <div class="view-header">
+            <div>
+              <h1 class="page-title">Categories</h1>
+              <p class="page-sub">Proportional distribution across media, archives, developer artifacts, and documents.</p>
+            </div>
+          </div>
+
+          <div class="categories-layout">
+            <div class="cat-rail surface-card" id="categoryCardsGrid"></div>
+            <div class="surface-card cat-files-panel">
+              <div class="inspector-head">
+                <span class="inspector-title" id="catPanelTitle">Largest Files</span>
+                <span class="inspector-count mono" id="catPanelCount">0 items</span>
+              </div>
+              <div class="item-rows" id="categoryFilesRows"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. DUPLICATES -->
+        <section class="view" id="view-duplicates">
+          <div class="view-header">
+            <div>
+              <h1 class="page-title">Duplicate Finder</h1>
+              <p class="page-sub">Exact byte-for-byte SHA-256 verification to safely reclaim duplicated storage.</p>
+            </div>
+            <div class="header-actions">
+              <button class="glass-btn secondary" id="btnSelectDupCopies" type="button" disabled>
+                <i data-lucide="check-square" class="btn-ico"></i>
+                <span>Select Copies (Keep Newest)</span>
+              </button>
+              <button class="glass-btn primary" id="btnRunDuplicates" type="button">
+                <i data-lucide="scan-search" class="btn-ico"></i>
+                <span>Find Duplicates</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="dup-progress surface-card hidden" id="dupProgressCard">
+            <div class="scan-spinner"></div>
+            <div class="dup-progress-copy">
+              <div class="scan-title" id="dupProgressMsg">Preparing scan...</div>
+              <div class="scan-bar-track"><div class="scan-bar-fill determinate" id="dupProgressBar"></div></div>
+            </div>
+          </div>
+
+          <div class="dup-groups" id="dupGroupsList">
+            <div class="empty-state">
+              <i data-lucide="copy" class="empty-ico"></i>
+              <h3>Locate Exact File Copies</h3>
+              <p>Compare files in your active folder using size grouping, fast partial hashing, and full SHA-256 verification.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. JUNK & CACHES -->
+        <section class="view" id="view-junk">
+          <div class="view-header">
+            <div>
+              <h1 class="page-title">Junk &amp; Caches</h1>
+              <p class="page-sub">Safely review and clear temporary files, browser caches, thumbnails, and Recycle Bin.</p>
+            </div>
+            <div class="header-actions">
+              <button class="glass-btn secondary" id="btnRescanJunk" type="button">
+                <i data-lucide="refresh-cw" class="btn-ico"></i>
+                <span>Refresh</span>
+              </button>
+              <button class="glass-btn primary" id="btnCleanAllSafe" type="button">
+                <i data-lucide="sparkles" class="btn-ico"></i>
+                <span>Clean All Safe</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="junk-summary-strip surface-card" id="junkSummaryStrip">
+            <div class="metric-cell">
+              <span class="metric-label">Reclaimable Total</span>
+              <span class="metric-value mono" id="junkTotalBytes">—</span>
+            </div>
+            <div class="metric-cell">
+              <span class="metric-label">Safe Auto-Clean</span>
+              <span class="metric-value mono" id="junkSafeBytes">—</span>
+            </div>
+            <div class="metric-cell">
+              <span class="metric-label">Cached Items</span>
+              <span class="metric-value mono" id="junkTotalFiles">—</span>
+            </div>
+          </div>
+
+          <div class="surface-card junk-list-panel">
+            <div class="junk-list" id="junkGrid"></div>
+          </div>
+        </section>
+
+        <!-- 6. SETTINGS -->
+        <section class="view" id="view-settings">
+          <div class="settings-container">
+            <div class="view-header">
+              <div>
+                <h1 class="page-title">Preferences</h1>
+                <p class="page-sub">Calibrate Liquid Glass materiality, spring motion, and scanning behavior.</p>
+              </div>
+              <button class="glass-btn primary" id="btnSaveSettings" type="button">
+                <i data-lucide="check" class="btn-ico"></i>
+                <span>Save Preferences</span>
+              </button>
+            </div>
+
+            <div class="settings-section-label">Appearance &amp; Material</div>
+            <div class="surface-card settings-group">
+              <div class="setting-row">
+                <div class="setting-copy">
+                  <div class="setting-title">Surface Mode</div>
+                  <div class="setting-desc">Switch between iOS 26 Liquid Glass Light and Dark appearance.</div>
+                </div>
+                <select class="glass-select" id="setThemeMode">
+                  <option value="light">Light (Liquid Glass)</option>
+                  <option value="dark">Dark (Liquid Glass)</option>
+                </select>
+              </div>
+
+              <div class="setting-row">
+                <div class="setting-copy">
+                  <div class="setting-title">Optical Edge Refraction</div>
+                  <div class="setting-desc">Controls specular edge bending on floating navigation controls.</div>
+                </div>
+                <div class="range-wrap">
+                  <input type="range" id="setRefraction" min="0" max="100" step="5" value="85">
+                  <span class="mono range-val" id="setRefractionVal">85%</span>
+                </div>
+              </div>
+
+              <div class="setting-row">
+                <div class="setting-copy">
+                  <div class="setting-title">Reduce Motion</div>
+                  <div class="setting-desc">Disables spring physics and uses minimal opacity transitions.</div>
+                </div>
+                <label class="ios-switch">
+                  <input type="checkbox" id="setReduceMotion">
+                  <span class="switch-track"></span>
+                </label>
+              </div>
+            </div>
+
+            <div class="settings-section-label">Scanning &amp; Safety</div>
+            <div class="surface-card settings-group">
+              <div class="setting-row">
+                <div class="setting-copy">
+                  <div class="setting-title">Minimum Duplicate Size</div>
+                  <div class="setting-desc">Skip tiny files below this threshold during SHA-256 duplicate checks.</div>
+                </div>
+                <select class="glass-select" id="setMinDupMb">
+                  <option value="0.25">256 KB</option>
+                  <option value="1">1 MB</option>
+                  <option value="5">5 MB</option>
+                  <option value="25">25 MB</option>
+                </select>
+              </div>
+
+              <div class="setting-row">
+                <div class="setting-copy">
+                  <div class="setting-title">Stay on Same Filesystem</div>
+                  <div class="setting-desc">Ignore junction points and symlinks to prevent double-counting.</div>
+                </div>
+                <label class="ios-switch">
+                  <input type="checkbox" id="setOneFileSystem">
+                  <span class="switch-track"></span>
+                </label>
+              </div>
+
+              <div class="setting-row">
+                <div class="setting-copy">
+                  <div class="setting-title">Confirm Before Moving to Recycle Bin</div>
+                  <div class="setting-desc">Present a confirmation sheet before moving selected files.</div>
+                </div>
+                <label class="ios-switch">
+                  <input type="checkbox" id="setConfirmTrash">
+                  <span class="switch-track"></span>
+                </label>
+              </div>
+
+              <div class="setting-row vertical">
+                <div class="setting-copy">
+                  <div class="setting-title">Excluded Folder Names</div>
+                  <div class="setting-desc">Comma-separated folder names skipped during indexing.</div>
+                </div>
+                <input type="text" class="glass-input mono" id="setExcludedFolders" placeholder="$Recycle.Bin, System Volume Information, WinSxS">
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Floating Glass Selection Action Dock -->
+  <div class="floating-dock glass-chrome hidden" id="selectionDock">
+    <div class="dock-summary">
+      <strong id="dockCount">0 items</strong>
+      <span class="mono" id="dockSize">0 B</span>
+    </div>
+    <div class="dock-actions">
+      <button class="glass-btn secondary compact" id="btnClearSelection" type="button">Clear</button>
+      <button class="glass-btn danger compact" id="btnTrashSelected" type="button">
+        <i data-lucide="trash-2" class="btn-ico"></i>
+        <span>Move to Recycle Bin</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Native-feeling Glass Context Menu -->
+  <div class="context-menu glass-chrome hidden" id="contextMenu" role="menu">
+    <button class="ctx-item" data-ctx="open" type="button"><i data-lucide="external-link" class="ctx-ico"></i><span>Open Item</span></button>
+    <button class="ctx-item" data-ctx="reveal" type="button"><i data-lucide="folder-open" class="ctx-ico"></i><span>Reveal in Explorer</span></button>
+    <button class="ctx-item" data-ctx="copy" type="button"><i data-lucide="clipboard" class="ctx-ico"></i><span>Copy Full Path</span></button>
+    <div class="ctx-sep"></div>
+    <button class="ctx-item danger" data-ctx="trash" type="button"><i data-lucide="trash-2" class="ctx-ico"></i><span>Move to Recycle Bin</span></button>
+  </div>
+
+  <!-- Floating Treemap Hover Tooltip -->
+  <div class="treemap-tooltip glass-chrome hidden" id="treemapTooltip" aria-hidden="true">
+    <div class="tip-name" id="tipName"></div>
+    <div class="tip-meta">
+      <span class="mono" id="tipSize"></span>
+      <span id="tipShare"></span>
+    </div>
+    <div class="tip-path mono" id="tipPath"></div>
+  </div>
+
+  <!-- Confirm Sheet Modal -->
+  <div class="modal-backdrop hidden" id="confirmModal">
+    <div class="modal-sheet glass-chrome" id="modalSheet">
+      <h2 id="modalTitle">Move Items to Recycle Bin?</h2>
+      <p id="modalBody"></p>
+      <div class="modal-actions">
+        <button class="glass-btn secondary" id="btnModalCancel" type="button">Cancel</button>
+        <button class="glass-btn danger" id="btnModalConfirm" type="button">Move to Recycle Bin</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-stack" id="toastStack"></div>
+
+  <script src="https://spacy.app/vendor/lucide.min.js"></script>
+  <script src="https://spacy.app/vendor/motion.js"></script>
+  <script src="https://spacy.app/liquid-glass.js"></script>
+  <script src="https://spacy.app/app.js"></script>
+</body>
+</html>
